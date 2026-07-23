@@ -1,0 +1,16 @@
+services:
+  pi-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../:/workspace
+      - ../config:/config:ro
+      - pi-agent-config:/root/.pi/agent
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+    stdin_open: true
+    tty: true
+
+volumes:
+  pi-agent-config:

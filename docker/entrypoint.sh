@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+mkdir -p /root/.pi/agent
+
+# Só copia config na primeira vez — o volume nomeado persiste entre execuções
+if [ ! -f /root/.pi/agent/settings.json ]; then
+  cp /config/settings.json /root/.pi/agent/settings.json
+fi
+if [ ! -f /root/.pi/agent/models.json ]; then
+  cp /config/models.json /root/.pi/agent/models.json
+fi
+
+exec "$@"

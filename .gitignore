@@ -1,0 +1,7 @@
+docker/.env
+config/auth.json
+config/trust.json
+config/models-store.json
+*.session
+.pi/sessions/
+.env
