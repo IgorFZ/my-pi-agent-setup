@@ -10,5 +10,8 @@ fi
 if [ ! -f /root/.pi/agent/models.json ]; then
   cp /config/models.json /root/.pi/agent/models.json
 fi
+mkdir -p /root/.pi/agent/extensions
+cp -r /config/extensions/. /root/.pi/agent/extensions/
+pi update
 
 exec "$@"
