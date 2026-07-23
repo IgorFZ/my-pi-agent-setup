@@ -1,7 +1,7 @@
 # Pi Agent Setup
 
 Configuração versionada do Pi Agent, com suporte a execução isolada via Docker,
-busca web própria (SearXNG), visão computacional (Z.AI GLM-4V-Flash) e skills customizáveis.
+busca web própria (SearXNG), visão computacional (Z.AI GLM-4.6V-Flash) e skills customizáveis.
 
 ## Estrutura
 
@@ -12,7 +12,7 @@ pi-agent-setup/
 │   ├── models.json               # Config de provedores (apiKey via $DEEPSEEK_API_KEY)
 │   ├── extensions/
 │   │   ├── web-search.ts         # Busca web via SearXNG local
-│   │   └── vision.ts             # Análise de imagens via Z.AI GLM-4V-Flash
+│   │   └── vision.ts             # Análise de imagens via Z.AI GLM-4.6V-Flash
 │   ├── skills/
 │   │   └── skill-creator/        # Skill da Anthropic para criar/avaliar skills
 │   └── searxng/
@@ -48,7 +48,7 @@ pi-agent-setup/
 |---|---|---|
 | `DEEPSEEK_API_KEY` | Sim | Chave da API DeepSeek (modelo principal) |
 | `ZAI_API_KEY` | Não | Chave da API Z.AI (Zhipu) para a tool `vision` |
-| `ZAI_VISION_MODEL` | Não | Modelo de visão (padrão: `glm-4v-flash`) |
+| `ZAI_VISION_MODEL` | Não | Modelo de visão (padrão: `GLM-4.6V-Flash`) |
 | `ZAI_BASE_URL` | Não | Base URL da API Z.AI (padrão: `https://api.z.ai/api/paas/v4`) |
 | `SEARXNG_URL` | Não | URL do SearXNG (padrão: `http://searxng:8080`) |
 
@@ -87,9 +87,9 @@ auto-hospedado, sem API paga de terceiros).
 - **Tool:** `web_search(query, limit?)`
 - **Requer:** serviço `searxng` rodando (docker-compose)
 
-### vision — análise de imagens via Z.AI GLM-4V-Flash
+### vision — análise de imagens via Z.AI GLM-4.6V-Flash
 
-Analisa imagens usando o modelo de visão GLM-4V-Flash da Z.AI (Zhipu AI).
+Analisa imagens usando o modelo de visão GLM-4.6V-Flash da Z.AI (Zhipu AI).
 Suporta .png, .jpg, .webp, .gif. Útil para OCR, descrição de capturas de tela,
 análise de gráficos, extração de texto de imagens.
 

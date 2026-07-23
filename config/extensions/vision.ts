@@ -5,7 +5,7 @@ import { statSync } from "node:fs";
 
 const ZAI_BASE_URL = process.env.ZAI_BASE_URL || "https://api.z.ai/api/paas/v4";
 const ZAI_API_KEY = process.env.ZAI_API_KEY || "";
-const ZAI_VISION_MODEL = process.env.ZAI_VISION_MODEL || "glm-4v-flash";
+const ZAI_VISION_MODEL = process.env.ZAI_VISION_MODEL || "GLM-4.6V-Flash";
 
 // Formatos de imagem suportados pelo GLM-4V-Flash
 const SUPPORTED_MIME: Record<string, string> = {
@@ -31,14 +31,14 @@ interface ZaiResponse {
 export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "vision",
-    label: "Vision (Z.AI GLM-4V-Flash)",
+    label: "Vision (Z.AI GLM-4.6V-Flash)",
     description:
-      "Analisa imagens usando o modelo de visão GLM-4V-Flash da Z.AI (Zhipu AI). " +
+      "Analisa imagens usando o modelo de visão GLM-4.6V-Flash da Z.AI (Zhipu AI). " +
       "Aceite caminhos de arquivos de imagem (.png, .jpg, .webp, .gif) e retorna " +
       "uma descrição ou resposta baseada em um prompt. Útil para OCR, descrição de " +
       "capturas de tela, análise de gráficos, extração de texto de imagens, etc.",
     promptSnippet:
-      "vision(imagePath, prompt?) — analisa imagem via GLM-4V-Flash da Z.AI",
+      "vision(imagePath, prompt?) — analisa imagem via GLM-4.6V-Flash da Z.AI",
     promptGuidelines:
       "Use vision para analisar capturas de tela, extrair texto de imagens (OCR), " +
       "descrever gráficos/diagramas, ou qualquer tarefa que envolva entender " +
