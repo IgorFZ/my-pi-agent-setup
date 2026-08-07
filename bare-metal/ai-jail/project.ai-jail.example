@@ -1,0 +1,41 @@
+# Template de .ai-jail para OUTROS projetos.
+#
+# O scripts/agent.sh roda o agente no diretório atual, e é esse diretório que
+# fica read-write dentro do sandbox. Ao levar este setup para outro repo, copie
+# este arquivo para a raiz dele:
+#
+#   cp ~/projects/pi-agent-setup/bare-metal/ai-jail/project.ai-jail.example \
+#      /caminho/do/projeto/.ai-jail
+#
+# Sem nenhum .ai-jail o ai-jail ainda protege o projeto (ele gera um config na
+# primeira execução), mas os segredos DAQUELE projeto não estarão negados —
+# padrões de nome variam por stack e a lista global não cobre tudo.
+
+# Negue os segredos deste projeto. Caminhos relativos resolvem contra a raiz do
+# projeto; globs aceitam *, ?, [a-z] e ** recursivo.
+deny_paths = [
+  ".env",
+  ".env.*",
+  "**/*.env",
+  # Exemplos por stack — descomente o que se aplica:
+  #"config/master.key",            # Rails
+  #"config/credentials/*.key",     # Rails
+  #"**/secrets.yaml",              # k8s / helm
+  #"terraform.tfvars",             # Terraform
+  #"**/*.tfstate",                 # Terraform (state costuma vazar segredo)
+  #"gha-creds-*.json",             # GitHub Actions
+]
+
+# Não exponha o socket do Docker: seria root efetivo no host.
+no_docker = true
+
+# Deixe o push para você, no host, depois de revisar o diff.
+ssh = false
+
+# Diretórios fora do projeto que o agente precisa escrever. Tudo fora daqui
+# (pastas irmãs, $HOME, /tmp) é tmpfs e desaparece ao sair do sandbox — o que
+# for escrito lá é perdido sem aviso, porque de dentro parece gravável.
+#rw_maps = ["~/projects/lib-compartilhada"]
+
+# Referência somente-leitura.
+#ro_maps = ["/opt/datasets"]

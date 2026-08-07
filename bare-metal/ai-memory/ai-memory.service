@@ -1,0 +1,33 @@
+# Unit systemd de usuário para o servidor ai-memory.
+#
+# Instalada em ~/.config/systemd/user/ai-memory.service por
+# scripts/ai-memory-up.sh. Serviço de usuário (não de sistema) porque o wiki
+# vive em ~/.local/share/ai-memory e pertence a este usuário.
+#
+# Adaptada de packaging/systemd/ai-memory-user.service da release upstream,
+# com duas mudanças:
+#   1. ExecStart aponta para %h/.local/bin/ai-memory (onde install-bare-metal.sh
+#      instala) e não /usr/bin/ai-memory (pacote de distro).
+#   2. Sem --config: o padrão é <data-dir>/config.toml. O upstream aponta para
+#      ~/.config/ai-memory/config.toml, mas aí um `ai-memory status` rodado na
+#      mão leria um config diferente do que o servidor usa. Deixando no padrão,
+#      CLI e servidor sempre concordam — e `ai-memory backup`, que arquiva
+#      wiki/ + db/ + config.toml, pega o config junto.
+
+[Unit]
+Description=ai-memory MCP server (user service)
+Documentation=https://github.com/akitaonrails/ai-memory
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/ai-memory/env
+ExecStart=%h/.local/bin/ai-memory \
+    --data-dir %h/.local/share/ai-memory \
+    serve --transport http --bind 127.0.0.1:49374 --enable-web
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

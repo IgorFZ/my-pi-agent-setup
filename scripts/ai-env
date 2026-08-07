@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#
+# Atalho genérico para o toolchain bare metal — funciona de qualquer diretório
+# e em qualquer shell, via symlink em ~/.local/bin (já no PATH).
+#
+# Uso:
+#   ai-env opencode                    # OpenCode, sandboxed, com memória
+#   ai-env pi                          # Pi, sandboxed, com memória
+#   ai-env                             # retoma o workstream mais recente
+#   ai-env doctor                      # diagnóstico do caminho bare metal
+#   ai-env mem "consulta"              # busca na memória de longo prazo
+#   ai-env mem                         # status do servidor de memória
+#   ai-env logs [-f]                   # log do servidor de memória
+#   ai-env update                      # atualiza toolchain + integrações
+#   ai-env searxng up|down|status      # sobe/derruba/verifica o SearXNG
+#
+# Rodar um agente confina ao diretório ATUAL (o projeto): rode de dentro do
+# projeto em que você quer trabalhar. Os demais subcomandos rodam no host.
+set -euo pipefail
+
+# Resolve o symlink (ex.: ~/.local/bin/ai-env -> <repo>/scripts/ai-env) para
+# achar o repo mesmo que o atalho seja movido de lugar.
+SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
+REPO_DIR="$(dirname "$(dirname "$SCRIPT")")"
+BIN_DIR="$HOME/.local/bin"
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  ""|pi|opencode)
+    exec "$REPO_DIR/scripts/agent.sh" ${cmd:+"$cmd"} "$@"
+    ;;
+  doctor)
+    exec "$REPO_DIR/scripts/doctor.sh" "$@"
+    ;;
+  mem)
+    if [ $# -eq 0 ]; then
+      exec "$BIN_DIR/ai-memory" status
+    fi
+    exec "$BIN_DIR/ai-memory" search "$*"
+    ;;
+  logs)
+    if [ $# -eq 0 ]; then set -- -n 100 --no-pager; fi
+    exec journalctl --user -u ai-memory "$@"
+    ;;
+  update)
+    "$REPO_DIR/scripts/install-bare-metal.sh"
+    "$REPO_DIR/scripts/wire-agents.sh"
+    ;;
+  searxng)
+    sub="${1:-up}"
+    case "$sub" in
+      up)     exec docker compose -f "$REPO_DIR/docker/docker-compose.yml" up -d searxng ;;
+      down)   exec docker compose -f "$REPO_DIR/docker/docker-compose.yml" stop searxng ;;
+      status) if curl -fsS -o /dev/null http://localhost:8081 2>/dev/null; then
+                echo "searxng: ok (localhost:8081)"
+              else
+                echo "searxng: fora do ar (localhost:8081)"
+                exit 1
+              fi ;;
+      *) echo "uso: ai-env searxng up|down|status" >&2; exit 1 ;;
+    esac
+    ;;
+  -h|--help|help)
+    awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"
+    ;;
+  *)
+    echo "erro: subcomando '$cmd' desconhecido (use: pi, opencode, doctor, mem, logs, update, searxng)" >&2
+    exit 1
+    ;;
+esac

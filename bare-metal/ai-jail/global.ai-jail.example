@@ -1,0 +1,75 @@
+# Template do ~/.ai-jail — preferências de sandbox válidas para TODOS os
+# projetos desta máquina.
+#
+# Instale com:
+#   cp bare-metal/ai-jail/global.ai-jail.example ~/.ai-jail
+#
+# Precedência: global < .ai-jail do projeto < flags de CLI.
+# Arrays (deny_paths, rw_maps, ...) somam entre os níveis; escalares e
+# booleanos são sobrescritos pelo nível mais específico.
+#
+# Este arquivo NÃO é sincronizado por script nenhum: ele é seu, mora fora do
+# repo, e o template existe só como ponto de partida.
+
+# --- Padrões de segurança ----------------------------------------------------
+# Repetidos aqui além do .ai-jail do projeto para que valham também quando você
+# rodar um agente em algum diretório que ainda não tem política própria.
+no_docker = true
+ssh = false
+
+# Negados em qualquer projeto. O ai-jail já se recusa a montar ~/.ssh, ~/.gnupg,
+# ~/.aws, ~/.mozilla e ~/.thunderbird — isto cobre o que fica DENTRO das pastas
+# de projeto, que a lista embutida não alcança.
+deny_paths = [
+  ".env",
+  "**/*.env",
+  ".envrc",
+  "**/id_rsa",
+  "**/id_ed25519",
+  "**/*.pem",
+  "**/*.key",
+  "**/credentials.json",
+  "**/service-account*.json",
+]
+
+# O ~/.docker é montado read-write por padrão (o ai-jail o trata como cache de
+# ferramenta), mas o config.json dele guarda credencial de registry. Descomente
+# para esconder — só faça isso se você não usa o CLI do docker de dentro do jail.
+#hide_dotdirs = ["docker"]
+
+# --- Barra de status ---------------------------------------------------------
+# Vale a pena: é o indicador visível de que você está dentro do sandbox. Sem
+# ela é fácil esquecer e achar que um agente sem jail está confinado.
+status_bar_style = "dark"
+
+# --- Escopos por comando ------------------------------------------------------
+# Tabelas [commands.X] só existem no config global (o .ai-jail de projeto é
+# plano). Servem para dar a cada harness o estado de que ele precisa, uma vez.
+#
+# Nada é obrigatório aqui: o ai-jail já monta read-write os diretórios de estado
+# que este setup usa — ~/.pi, ~/.config, ~/.cache, ~/.local/state e
+# ~/.local/share/{ai-memory,opencode}. As tabelas abaixo estão comentadas como
+# exemplo de para onde ir se você precisar de algo além disso.
+
+#[commands.pi]
+# Ex.: um diretório de notas compartilhado entre projetos.
+#rw_maps = ["~/notas"]
+
+#[commands.opencode]
+#rw_maps = ["~/notas"]
+
+# Para `ai-memory run <harness>` o ai-jail aplica os dois escopos: primeiro
+# [commands.ai-memory] (o wrapper), depois o do harness filho. É onde colocar
+# o que vale para qualquer agente lançado pela memória.
+#[commands.ai-memory]
+#rw_maps = ["~/.cache/ai-memory"]
+
+# --- Nota sobre lockdown -----------------------------------------------------
+# `--lockdown` deixa o projeto read-only E isola a rede, o que corta o acesso
+# do agente ao servidor ai-memory em 127.0.0.1:49374 — a captura de memória
+# morre silenciosamente. Para auditar em lockdown mantendo a memória, libere
+# a porta explicitamente:
+#
+#   ai-jail --lockdown --allow-tcp-port 49374 ai-memory run pi
+#
+# (Requer Linux >= 6.5, para as regras de rede do Landlock V4.)

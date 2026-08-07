@@ -1,0 +1,37 @@
+# Política de sandbox do ai-jail para ESTE repositório.
+#
+# Versionada de propósito: a política de sandbox é parte do projeto, não
+# preferência de máquina. Preferências pessoais (status bar, etc.) ficam no
+# ~/.ai-jail global — ver bare-metal/ai-jail/global.ai-jail.example.
+#
+# Inspecione o que está valendo com:  ai-jail status
+# Veja os mounts sem executar nada:   ai-jail --dry-run pi
+
+# Sem comando fixo: quem escolhe o harness é o scripts/agent.sh.
+# (Se `command` estivesse setado aqui, ele viraria o default do diretório.)
+
+# Segredos: negados, não mascarados.
+#
+# --mask mostraria um arquivo vazio, e um agente lendo um .env vazio pode
+# concluir que a chave não existe e tentar "consertar" reescrevendo o arquivo.
+# deny_paths devolve erro de permissão — o agente vê que o caminho existe e é
+# proibido, que é a informação correta.
+deny_paths = [
+  ".env",
+  "docker/.env",
+  "config/auth.json",
+  "config/models-store.json",
+  "config/trust.json",
+  "config/searxng/settings.yml",
+  "**/*.env",
+]
+
+# Socket do Docker fora do sandbox. Repassá-lo daria ao agente root efetivo no
+# host — o container que ele pediria pode montar / e sair do jail. O caminho
+# Docker deste repo é iniciado por você, do lado de fora.
+no_docker = true
+
+# Sem ~/.ssh e sem SSH_AUTH_SOCK. `git push` não funciona de dentro do jail,
+# e é isso que se quer: o push é revisado e feito por você no host
+# (ver a regra de push no AGENTS.md).
+ssh = false

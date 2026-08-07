@@ -6,3 +6,7 @@ config/searxng/settings.yml
 *.session
 .pi/sessions/
 .env
+
+# ai-jail: as camadas de overlay-map guardam as escritas do agente feitas
+# copy-on-write. São artefato de execução, para inspecionar e promover à mão.
+.ai-jail-overlays/
